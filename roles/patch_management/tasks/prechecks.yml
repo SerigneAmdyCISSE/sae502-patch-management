@@ -1,0 +1,64 @@
+---
+- name: Verifier les privileges administrateur
+  ansible.builtin.command: id -u
+  become: true
+  register: user_id
+  changed_when: false
+
+- name: Verifier que les privileges administrateur sont disponibles
+  ansible.builtin.assert:
+    that:
+      - user_id.stdout == "0"
+    fail_msg: "Les privileges administrateur ne sont pas disponibles."
+    success_msg: "Les privileges administrateur sont disponibles."
+
+- name: Verifier l'etat de DPKG
+  ansible.builtin.command: dpkg --audit
+  register: dpkg_audit
+  changed_when: false
+
+- name: Verifier que DPKG est dans un etat coherent
+  ansible.builtin.assert:
+    that:
+      - dpkg_audit.stdout == ""
+    fail_msg: "DPKG signale des anomalies : {{ dpkg_audit.stdout }}"
+    success_msg: "DPKG est dans un etat coherent."
+
+- name: Verifier les dependances APT
+  ansible.builtin.command: apt-get check
+  become: true
+  register: apt_check
+  changed_when: false
+
+- name: Mesurer l'espace disque disponible sur la partition racine
+  ansible.builtin.command: df -Pk /
+  register: disk_check
+  changed_when: false
+
+- name: Verifier que l'espace disque est suffisant
+  ansible.builtin.assert:
+    that:
+      - (disk_check.stdout_lines[1].split()[3] | int / 1024 / 1024) >= minimum_disk_space_gb
+    fail_msg: "Espace disque insuffisant sur /. Minimum requis : {{ minimum_disk_space_gb }} Go."
+    success_msg: "Espace disque suffisant sur /."
+
+- name: Verifier l'utilisation des verrous APT et DPKG
+  ansible.builtin.command:
+    argv:
+      - fuser
+      - "{{ item }}"
+  loop:
+    - /var/lib/dpkg/lock
+    - /var/lib/dpkg/lock-frontend
+    - /var/lib/apt/lists/lock
+    - /var/cache/apt/archives/lock
+  register: apt_locks
+  changed_when: false
+  failed_when: false
+
+- name: Verifier que les verrous APT et DPKG sont libres
+  ansible.builtin.assert:
+    that:
+      - apt_locks.results | map(attribute='rc') | list == [1, 1, 1, 1]
+    fail_msg: "Un verrou APT/DPKG est utilise ou son controle a echoue. Maintenance interrompue."
+    success_msg: "Les verrous APT et DPKG sont libres."

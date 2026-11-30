@@ -1,0 +1,3 @@
+---
+# Espace disque minimum requis sur la partition racine, en Go
+minimum_disk_space_gb: 1

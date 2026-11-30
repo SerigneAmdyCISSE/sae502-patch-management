@@ -1,0 +1,7 @@
+---
+- name: Tester les pre-controles
+  hosts: targets
+  gather_facts: false
+
+  roles:
+    - patch_management
