@@ -1,0 +1,42 @@
+---
+- name: Generer le rapport de simulation sur le controleur
+  ansible.builtin.copy:
+    dest: "/workspace/reports/rapport-simulation-{{ inventory_hostname }}.md"
+    content: |
+      # Rapport de simulation des mises a jour
+
+      - **Machine cible :** {{ inventory_hostname }}
+      - **Date :** {{ now(fmt='%Y-%m-%d %H:%M:%S') }}
+      - **Statut de la simulation :** {{ simulation_status }}
+      - **Code retour :** {{ simulation_result.rc }}
+      - **Installation reelle :** NON
+      - **Paquets proposes :** {{ simulated_packages | length }}
+      - **Paquets exclus :** {{ simulated_packages | intersect(patch_blacklist) | length }}
+      - **Paquets retenus :** {{ filtered_packages | length }}
+      - **Avertissements de dependances :** {{ simulation_warnings | length }}
+
+      ## Paquets retenus
+
+      {% for package in filtered_packages %}
+      - {{ package }}
+      {% else %}
+      Aucun paquet retenu.
+      {% endfor %}
+
+      ## Paquets exclus
+
+      {% for package in simulated_packages | intersect(patch_blacklist) %}
+      - {{ package }}
+      {% else %}
+      Aucun paquet exclu.
+      {% endfor %}
+
+      ## Avertissements APT
+
+      {% for warning in simulation_warnings %}
+      - {{ warning }}
+      {% else %}
+      Aucun avertissement de dependances detecte.
+      {% endfor %}
+  delegate_to: localhost
+  become: false

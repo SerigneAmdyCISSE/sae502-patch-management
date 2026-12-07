@@ -1,0 +1,8 @@
+---
+- name: Phase 3 - Simulation des correctifs de securite
+  hosts: targets
+  become: true
+  gather_facts: true
+
+  roles:
+    - patch_management

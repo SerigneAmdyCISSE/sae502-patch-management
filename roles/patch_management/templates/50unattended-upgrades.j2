@@ -1,0 +1,26 @@
+// Fichier gere automatiquement par Ansible (SAE 5.02)
+// Politique : correctifs de securite uniquement
+
+Unattended-Upgrade::Allowed-Origins {
+        "${distro_id}:${distro_codename}";
+        "${distro_id}:${distro_codename}-security";
+        "${distro_id}ESMApps:${distro_codename}-apps-security";
+        "${distro_id}ESM:${distro_codename}-infra-security";
+};
+
+Unattended-Upgrade::Package-Blacklist {
+{% for pkg in patch_blacklist %}
+        "{{ pkg }}";
+{% endfor %}
+};
+
+// Pas de mise a niveau vers une version de developpement
+Unattended-Upgrade::DevRelease "false";
+
+// Pas de suppression automatique de paquets
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "false";
+Unattended-Upgrade::Remove-New-Unused-Dependencies "false";
+Unattended-Upgrade::Remove-Unused-Dependencies "false";
+
+// Aucun redemarrage automatique
+Unattended-Upgrade::Automatic-Reboot "false";

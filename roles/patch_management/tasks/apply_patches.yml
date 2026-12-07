@@ -1,0 +1,58 @@
+---
+- name: Verifier que la simulation est valide
+  ansible.builtin.assert:
+    that:
+      - simulation_status is defined
+      - simulation_status == 'SUCCES'
+    fail_msg: >-
+      Application interdite : la simulation est en echec
+      ou comporte des avertissements.
+    success_msg: Simulation valide, application autorisee.
+
+- name: Appliquer les correctifs de securite
+  ansible.builtin.command:
+    argv:
+      - unattended-upgrade
+      - --debug
+  become: true
+  register: application_result
+  changed_when: application_result.rc == 0
+  failed_when: application_result.rc != 0
+
+- name: Verifier l'integrite de DPKG apres application
+  ansible.builtin.command:
+    argv:
+      - dpkg
+      - --audit
+  become: true
+  register: dpkg_audit_result
+  changed_when: false
+  failed_when: >-
+    dpkg_audit_result.rc != 0 or
+    dpkg_audit_result.stdout | trim != '' or
+    dpkg_audit_result.stderr | trim != ''
+
+- name: Verifier si un redemarrage est necessaire
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: reboot_required
+
+- name: Lire la liste des paquets necessitant un redemarrage
+  ansible.builtin.command:
+    argv:
+      - cat
+      - /var/run/reboot-required.pkgs
+  become: true
+  register: reboot_packages
+  changed_when: false
+  failed_when: false
+  when: reboot_required.stat.exists
+
+- name: Afficher le resultat de l'application
+  ansible.builtin.debug:
+    msg:
+      - "Application des correctifs terminee."
+      - "Controle DPKG : VALIDE"
+      - "Redemarrage requis : {{ 'OUI' if reboot_required.stat.exists else 'NON' }}"
+      - "Paquets concernes : {{ reboot_packages.stdout | default('Non renseignes', true) }}"
+      - "Aucun redemarrage automatique effectue."

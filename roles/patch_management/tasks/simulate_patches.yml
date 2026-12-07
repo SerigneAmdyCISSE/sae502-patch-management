@@ -1,0 +1,51 @@
+---
+- name: Simuler les mises à jour de sécurité
+  ansible.builtin.command:
+    argv:
+      - unattended-upgrade
+      - --dry-run
+      - --debug
+  become: true
+  register: simulation_result
+  changed_when: false
+  failed_when: false
+
+- name: Regrouper les sorties de simulation
+  ansible.builtin.set_fact:
+    simulation_output: "{{ simulation_result.stdout | default('') }}\n{{ simulation_result.stderr | default('') }}"
+
+- name: Extraire la liste des paquets proposés
+  ansible.builtin.set_fact:
+    simulated_packages: >-
+      {{
+        simulation_output
+        | regex_findall('(?m)^Packages that will be upgraded: (.*)$')
+        | first
+        | default('')
+        | split
+      }}
+
+- name: Exclure les paquets de la liste noire
+  ansible.builtin.set_fact:
+    filtered_packages: "{{ simulated_packages | difference(patch_blacklist) }}"
+
+- name: Détecter les avertissements de dépendances
+  ansible.builtin.set_fact:
+    simulation_warnings: "{{ simulation_output | regex_findall('(?im)^.*sanity check failed.*$') }}"
+
+- name: Déterminer le statut de la simulation
+  ansible.builtin.set_fact:
+    simulation_status: >-
+      {{
+        'ECHEC' if simulation_result.rc != 0
+        else 'AVERTISSEMENT' if simulation_warnings | length > 0
+        else 'SUCCES'
+      }}
+
+- name: Afficher le statut de la simulation
+  ansible.builtin.debug:
+    msg:
+      - "Statut : {{ simulation_status }}"
+      - "Paquets proposés : {{ simulated_packages | length }}"
+      - "Paquets retenus : {{ filtered_packages | length }}"
+      - "Avertissements détectés : {{ simulation_warnings | length }}"

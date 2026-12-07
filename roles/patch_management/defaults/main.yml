@@ -1,3 +1,9 @@
 ---
 # Espace disque minimum requis sur la partition racine, en Go
 minimum_disk_space_gb: 1
+
+# Liste des paquets exclus des mises à jour automatiques
+patch_blacklist: []
+
+# Chemin du rapport de simulation sur le contrôleur Ansible
+simulation_report_path: "/workspace/reports/simulation-report.md"

@@ -1,0 +1,11 @@
+---
+- name: Tester l'actualisation des index APT
+  hosts: targets
+  gather_facts: false
+
+  roles:
+    - patch_management
+
+  tasks:
+    - name: Actualiser les index APT
+      ansible.builtin.import_tasks: ../roles/patch_management/tasks/update_cache.yml

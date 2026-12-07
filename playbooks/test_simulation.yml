@@ -1,0 +1,7 @@
+---
+- name: Tester le role complet de gestion des correctifs
+  hosts: targets
+  gather_facts: false
+
+  roles:
+    - patch_management

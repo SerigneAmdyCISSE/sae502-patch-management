@@ -1,0 +1,6 @@
+---
+- name: Actualiser les index des depots APT
+  ansible.builtin.apt:
+    update_cache: true
+  become: true
+  register: apt_update_result

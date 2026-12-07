@@ -1,0 +1,3 @@
+---
+# Parametres communs aux machines du groupe targets
+minimum_disk_space_gb: 1

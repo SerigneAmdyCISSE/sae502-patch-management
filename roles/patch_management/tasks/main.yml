@@ -1,3 +1,15 @@
 ---
 - name: Executer les pre-controles
   ansible.builtin.import_tasks: prechecks.yml
+
+- name: Configurer les exclusions APT
+  ansible.builtin.import_tasks: configure_blacklist.yml
+
+- name: Actualiser les index APT
+  ansible.builtin.import_tasks: update_cache.yml
+
+- name: Simuler les mises a jour
+  ansible.builtin.import_tasks: simulate_patches.yml
+
+- name: Generer le rapport
+  ansible.builtin.import_tasks: generate_report.yml
