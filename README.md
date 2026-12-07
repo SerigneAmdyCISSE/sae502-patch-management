@@ -3,7 +3,7 @@
 **Étudiant :** Serigne Amdy CISSE  
 **Formation :** BUT Réseaux et Télécommunications  
 **Projet :** Automatisation et contrôle des correctifs de sécurité sur Ubuntu avec Ansible et Docker Compose  
-**Date de soutenance prévue :** 15 décembre 2026
+**Date de soutenance prévue :** 8&14 décembre 2026
 
 ## 1. Contexte et objectifs
 
