@@ -3,7 +3,8 @@
 minimum_disk_space_gb: 1
 
 # Liste des paquets exclus des mises à jour automatiques
-patch_blacklist: []
+patch_blacklist:
+  - "bind9-dnsutils"
 
 # Chemin du rapport de simulation sur le contrôleur Ansible
-simulation_report_path: "/workspace/reports/simulation-report.md"
+simulation_report_path: "/workspace/reports/rapport-simulation-vm2-target.md"
